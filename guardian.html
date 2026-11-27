@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>날개 그늘 보호자 동의</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #090E1A; color: #E2E8F0; font: 16px/1.8 -apple-system, "Apple SD Gothic Neo", sans-serif; word-break: keep-all; }
+  main { max-width: 680px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 26px; color: #F8FAFC; margin: 0 0 8px; }
+  h2 { font-size: 18px; color: #FDE68A; margin: 28px 0 8px; }
+  p, li { color: #CBD5E1; }
+  a { color: #FDE68A; }
+  button { width: 100%; min-height: 52px; margin-top: 24px; border: 0; border-radius: 999px; background: #E8C56A; color: #1A1406; font: 600 17px -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  button:disabled { opacity: .5; }
+  #result { margin-top: 20px; font-weight: 600; color: #F8FAFC; }
+</style>
+<main>
+  <h1>합심기도 보호자 동의</h1>
+  <p>아이가 날개 그늘(말씀과 기도 앱)의 <strong>합심기도</strong>를 쓰려고 보호자 동의를 요청했습니다. 아래 내용을 읽고 동의해 주세요.</p>
+
+  <h2>합심기도는 이런 기능이에요</h2>
+  <p>교회 친구들과 작은 모임을 만들어 기도제목을 나누고, 서로 기도한 뒤 '기도했어요'를 누르는 기능입니다. 모임은 초대 코드를 받은 사람만 들어올 수 있습니다.</p>
+
+  <h2>서버에 저장되는 정보</h2>
+  <ul>
+    <li>아이가 정한 닉네임</li>
+    <li>아이가 모임에 올린 기도제목·감사 메모, '기도했어요' 기록</li>
+    <li>보호자 이메일 주소와 동의 시각(동의 기록용)</li>
+  </ul>
+  <p>저장 목적은 같은 모임 사람들에게 기도제목을 보여 주는 것뿐이며, 광고나 다른 목적에 쓰지 않습니다. 서버는 Supabase(대한민국 서울 지역)를 씁니다. 아이 혼자 쓰는 기도노트와 묵상 기록은 휴대폰에만 저장되고 서버로 보내지 않습니다.</p>
+
+  <h2>안전 장치</h2>
+  <ul>
+    <li>욕설·음란·도박 홍보 표현은 올릴 수 없습니다.</li>
+    <li>불쾌한 글이나 사람은 신고·차단할 수 있고, 신고는 24시간 안에 확인합니다.</li>
+    <li>앱의 '내 합심기도 정보 삭제'로 언제든 모든 정보를 지울 수 있습니다. 보호자가 이메일로 요청하셔도 바로 지웁니다.</li>
+  </ul>
+
+  <p>자세한 내용은 <a href="privacy.html">개인정보처리방침</a>을, 문의는 <a href="mailto:physhow9657@gmail.com">physhow9657@gmail.com</a>(운영: 손안랩스)으로 보내 주세요.</p>
+
+  <button id="agree" type="button">위 내용을 읽었고 동의합니다</button>
+  <p id="result" role="status"></p>
+  <p>동의하지 않으시면 이 페이지를 닫으시면 됩니다. 동의하지 않으면 합심기도는 열리지 않습니다.</p>
+</main>
+<script>
+  // 공개용 키(RLS·함수 권한으로 보호). 이 페이지는 동의 함수 하나만 부른다.
+  const URL_ = 'https://esfmetfhsfsrffddfmiv.supabase.co', KEY = 'sb_publishable_Td2KvnxWgwxwiD6ZrJV-WA_QIilox5F';
+  const token = new URLSearchParams(location.search).get('t');
+  const button = document.getElementById('agree'), result = document.getElementById('result');
+  if (!/^[0-9a-f-]{36}$/i.test(token || '')) { button.disabled = true; result.textContent = '링크가 올바르지 않아요. 메일의 링크를 다시 눌러 주세요.'; }
+  button.onclick = async () => {
+    button.disabled = true; result.textContent = '확인하는 중…';
+    try {
+      const res = await fetch(URL_ + '/rest/v1/rpc/approve_guardian', {
+        method: 'POST',
+        headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_token: token }),
+      });
+      const ok = res.ok && (await res.json()) === true;
+      result.textContent = ok
+        ? '동의해 주셔서 감사합니다. 아이의 앱에서 \'보호자가 동의했어요 · 확인하기\'를 누르면 합심기도가 열려요.'
+        : '링크가 만료되었거나 새 링크가 발급되었어요. 아이에게 앱에서 동의 메일을 다시 보내 달라고 해 주세요.';
+      if (!ok) button.disabled = false;
+    } catch (e) {
+      result.textContent = '연결이 되지 않았어요. 잠시 후 다시 눌러 주세요.'; button.disabled = false;
+    }
+  };
+</script>
+</html>
