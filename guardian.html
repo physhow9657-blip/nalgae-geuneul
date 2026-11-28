@@ -26,10 +26,14 @@
   <h2>서버에 저장되는 정보</h2>
   <ul>
     <li>아이가 정한 닉네임</li>
-    <li>아이가 모임에 올린 기도제목·감사 메모, '기도했어요' 기록</li>
+    <li>아이가 모임에 올린 기도제목·감사 메모, 목소리 기도와 글 기도, 말씀 나눔 글</li>
+    <li>'기도했어요'·'오늘 묵상했어요' 기록</li>
     <li>보호자 이메일 주소와 동의 시각(동의 기록용)</li>
   </ul>
   <p>저장 목적은 같은 모임 사람들에게 기도제목을 보여 주는 것뿐이며, 광고나 다른 목적에 쓰지 않습니다. 서버는 Supabase(대한민국 서울 지역)를 씁니다. 아이 혼자 쓰는 기도노트와 묵상 기록은 휴대폰에만 저장되고 서버로 보내지 않습니다.</p>
+
+  <h2>민감정보의 처리 (따로 동의해 주세요)</h2>
+  <p>아이가 올리는 기도 글과 목소리 기도, 말씀 나눔 글에는 신앙(종교적 신념)이나 건강 같은 민감한 내용이 담길 수 있습니다(개인정보 보호법 제23조). 같은 모임 사람들과 기도제목을 나누고 함께 기도하며, 신고된 글을 처리하는 데에만 씁니다. 직접 지우거나 '내 합심기도 정보 삭제'를 누를 때까지 보관합니다(신고 기록은 처리 후 1년). 동의하지 않으실 수 있고, 그러면 아이는 합심기도만 쓸 수 없으며 다른 기능은 그대로 쓸 수 있습니다.</p>
 
   <h2>안전 장치</h2>
   <ul>
@@ -40,7 +44,9 @@
 
   <p>자세한 내용은 <a href="privacy.html">개인정보처리방침</a>을, 문의는 <a href="mailto:physhow9657@gmail.com">physhow9657@gmail.com</a>(운영: 손안랩스)으로 보내 주세요.</p>
 
-  <button id="agree" type="button">위 내용을 읽었고 동의합니다</button>
+  <p><label><input id="sensitive" type="checkbox"> 아이의 민감정보(신앙·건강 등) 처리에 따로 동의합니다</label></p>
+
+  <button id="agree" type="button" disabled>위 내용을 읽었고 동의합니다</button>
   <p id="result" role="status"></p>
   <p>동의하지 않으시면 이 페이지를 닫으시면 됩니다. 동의하지 않으면 합심기도는 열리지 않습니다.</p>
 </main>
@@ -49,7 +55,12 @@
   const URL_ = 'https://esfmetfhsfsrffddfmiv.supabase.co', KEY = 'sb_publishable_Td2KvnxWgwxwiD6ZrJV-WA_QIilox5F';
   const token = new URLSearchParams(location.search).get('t');
   const button = document.getElementById('agree'), result = document.getElementById('result');
-  if (!/^[0-9a-f-]{36}$/i.test(token || '')) { button.disabled = true; result.textContent = '링크가 올바르지 않아요. 메일의 링크를 다시 눌러 주세요.'; }
+  const sensitive = document.getElementById('sensitive'), valid = /^[0-9a-f-]{36}$/i.test(token || '');
+  if (!valid) result.textContent = '링크가 올바르지 않아요. 메일의 링크를 다시 눌러 주세요.';
+  // 두 가지(이용·저장, 민감정보)에 모두 동의해야 누를 수 있다
+  const sync = () => { button.disabled = !(valid && sensitive.checked); };
+  sensitive.onchange = sync;
+  sync();
   button.onclick = async () => {
     button.disabled = true; result.textContent = '확인하는 중…';
     try {
